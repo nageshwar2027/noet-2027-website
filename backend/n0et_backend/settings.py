@@ -57,6 +57,7 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    "n0et_backend.middleware.HealthCheckMiddleware",
     "corsheaders.middleware.CorsMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
@@ -90,9 +91,6 @@ WSGI_APPLICATION = "n0et_backend.wsgi.application"
 # ---------------------------------------------------------------------------
 # Database
 # ---------------------------------------------------------------------------
-# Local development: SQLite. Production: set DATABASE_URL to the Supabase
-# PostgreSQL connection string (use the Supabase session pooler for an
-# IPv4-only persistent backend when appropriate).
 DATABASE_URL = os.environ.get("DATABASE_URL", "")
 if DATABASE_URL:
     import dj_database_url
@@ -158,8 +156,6 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
-# WhiteNoise serves Django admin/static assets. User-uploaded abstracts use
-# the default storage below and therefore remain durable in production.
 STORAGES = {
     "staticfiles": {
         "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
@@ -169,9 +165,6 @@ STORAGES = {
 # ---------------------------------------------------------------------------
 # Cloudflare R2 / S3-compatible Object Storage
 # ---------------------------------------------------------------------------
-# Supports both R2_* and legacy SUPABASE_STORAGE_* environment variables.
-# When configured, Django's FileField stores uploaded abstracts in cloud object
-# storage and FileField.url returns a time-limited signed URL.
 STORAGE_ACCESS_KEY_ID = os.environ.get("R2_ACCESS_KEY_ID") or os.environ.get("SUPABASE_STORAGE_ACCESS_KEY_ID", "")
 STORAGE_SECRET_ACCESS_KEY = os.environ.get("R2_SECRET_ACCESS_KEY") or os.environ.get("SUPABASE_STORAGE_SECRET_ACCESS_KEY", "")
 STORAGE_BUCKET = os.environ.get("R2_BUCKET") or os.environ.get("SUPABASE_STORAGE_BUCKET", "")
@@ -243,7 +236,6 @@ CSRF_COOKIE_SECURE = not DEBUG
 
 SECURE_SSL_REDIRECT = env_bool("DJANGO_SECURE_SSL_REDIRECT", False)
 
-# Optional HSTS. Enable explicitly after the custom domain is on HTTPS.
 SECURE_HSTS_SECONDS = int(os.environ.get("DJANGO_HSTS_SECONDS", "0"))
 SECURE_HSTS_INCLUDE_SUBDOMAINS = SECURE_HSTS_SECONDS > 0
 SECURE_HSTS_PRELOAD = SECURE_HSTS_SECONDS > 0
