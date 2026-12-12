@@ -3,33 +3,35 @@ import './ImportantDates.css';
 
 const ImportantDates = () => {
   const dates = [
-    { event: "Commencement of Abstract Submission", date: "5 September 2026" },
-    { event: "Abstract Submission Deadline", date: "27 November 2026" },
-    { event: "Acceptance of Abstract", date: "7 December 2026" },
-    { event: "Submission Deadline of Full-length Manuscript", date: "4 January 2027" },
-    { event: "Commencement of Registration", date: "8 December 2026" },
-    { event: "Online Registration Deadline", date: "20 January 2027" },
-    { event: "Conference Date", date: "29 - 30 January 2027" },
+    { event: 'Commencement of Abstract Submission', date: '5 September 2026' },
+    { event: 'Abstract Submission Deadline', date: '10 January 2027', extended: true },
+    { event: 'Full-Length Manuscript Submission Deadline', date: '20 January 2027', extended: true },
+    { event: 'Commencement of Registration', date: '8 December 2026' },
+    { event: 'Online Registration Deadline', date: '20 January 2027' },
+    { event: 'Conference Dates', date: '29–30 January 2027' },
   ];
 
   return (
     <section id="dates" className="dates-section">
       <div className="container">
-        <div id="announcements" className="announcements glass fade-in-up" style={{marginBottom: '3rem', padding: '1.5rem', borderLeft: '4px solid var(--highlight-color)'}}>
-          <h3 style={{color: 'var(--highlight-color)', display: 'flex', alignItems: 'center', gap: '0.5rem'}}>
-            <span style={{fontSize: '1.5rem'}}>📢</span> Announcements
-          </h3>
-          <p style={{margin: '0.5rem 0 0 0', color: 'var(--text-color)'}}>
-            Dates shown here follow the official NOET-2027 conference brochure. Please check this website for future notices or revisions.
+        <div className="section-heading fade-in-up">
+          <span className="section-eyebrow">Schedule &amp; Deadlines</span>
+          <h2>Important Dates</h2>
+          <p className="section-subtitle">
+            Key milestones and revised submission deadlines for NOET-2027.
           </p>
         </div>
-        <h2 className="fade-in-up">Important Dates</h2>
+
         <div className="timeline">
           {dates.map((item, index) => (
-            <div key={index} className={`timeline-item glass fade-in-up delay-${(index % 3) + 1}`}>
+            <div
+              key={item.event}
+              className={`timeline-item glass fade-in-up delay-${(index % 3) + 1}${item.extended ? ' timeline-item-extended' : ''}`}
+            >
               <div className="timeline-date">{item.date}</div>
               <div className="timeline-content">
                 <h3>{item.event}</h3>
+                {item.extended && <span className="timeline-badge">Extended</span>}
               </div>
             </div>
           ))}

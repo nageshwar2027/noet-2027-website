@@ -131,7 +131,7 @@ const Header = () => {
               </li>
               <li>
                 <a
-                  href="/NOET-2027_Brochure_Final.pdf"
+                  href="/NOET-2027_Brochure_Revised.pdf"
                   download
                   className="btn-brochure"
                   title="Download Brochure"
@@ -224,7 +224,7 @@ const Header = () => {
               </li>
               <li>
                 <a
-                  href="/NOET-2027_Brochure_Final.pdf"
+                  href="/NOET-2027_Brochure_Revised.pdf"
                   download
                   onClick={closeMenu}
                 >

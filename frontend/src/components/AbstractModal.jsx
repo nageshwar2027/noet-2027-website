@@ -65,7 +65,10 @@ const AbstractModal = ({ isOpen, onClose }) => {
         
         <div className="modal-header">
           <h2>Submit Your Abstract</h2>
-          <p className="modal-subtitle">Please read the guidelines and use the official template.</p>
+          <p className="modal-subtitle">
+            Abstract Submission Deadline: <strong>10 January 2027</strong>. Please review the
+            guidelines and use the official template before submitting.
+          </p>
         </div>
 
         <div className="template-buttons">

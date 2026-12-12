@@ -45,6 +45,15 @@
   -webkit-backdrop-filter: blur(12px);
 }
 
+[data-theme="dark"] .header.scrolled {
+  background: rgba(13, 27, 42, 0.96);
+  color: #f1f5f9;
+  border-bottom-color: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
+  --header-text: #f1f5f9;
+  --header-muted: #94a3b8;
+}
+
 .header-content {
   display: flex;
   align-items: center;
@@ -389,6 +398,20 @@
   background: #eff6ff;
   color: #1769e0 !important;
   text-decoration: none;
+}
+
+[data-theme="dark"] .nav-links-mobile {
+  background: #1b263b;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+[data-theme="dark"] .nav-links-mobile a {
+  color: #e2e8f0 !important;
+}
+
+[data-theme="dark"] .nav-links-mobile a:hover {
+  background: rgba(79, 172, 254, 0.16);
+  color: #7dd3fc !important;
 }
 
 .btn-abstract-mobile {

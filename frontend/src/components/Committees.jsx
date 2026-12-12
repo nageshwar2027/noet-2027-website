@@ -52,7 +52,7 @@ const advisoryMembers = [
   ['Shri Anand Mohan', 'Director (Technical / R&D & T, BD), CMPDIL, Ranchi'],
   ['Prof. Arvind Rajendran', 'University of Alberta, Canada'],
   ['Prof. Bishnupada Mandal', 'IIT Guwahati'],
-  ['Shri Dinesh Kumar Gangwal', 'Chief - O&M Services, MPL, Dhanbad'],
+  ['Shri Dinesh Kumar Gangwal', 'Chief – O&M Services, MPL, Dhanbad'],
   ['Prof. Goutam Deo', 'IIT Kanpur'],
   ['Prof. Kishalay Mitra', 'IIT Hyderabad'],
   ['Dr. (Mrs.) Malti Goel', 'President, Climate Change Research Institute, Delhi'],
@@ -83,7 +83,15 @@ const ConvenerCard = ({ member, index }) => (
           if (fallback) fallback.style.display = 'grid';
         }}
       />
-      <div className="convener-photo-fallback" aria-hidden="true">{member.name.replace(/^Prof\.\s*/i, '').split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase()}</div>
+      <div className="convener-photo-fallback" aria-hidden="true">
+        {member.name
+          .replace(/^Prof\.\s*/i, '')
+          .split(/\s+/)
+          .slice(0, 2)
+          .map((part) => part[0])
+          .join('')
+          .toUpperCase()}
+      </div>
       <span className="convener-role-badge">{member.role}</span>
     </div>
     <div className="convener-person-body">
@@ -91,7 +99,7 @@ const ConvenerCard = ({ member, index }) => (
       <h4>{member.name}</h4>
       <p>{member.institution}</p>
       <a href={member.profile} target="_blank" rel="noopener noreferrer" className="committee-profile-link">
-        Official IIT(ISM) Profile <span aria-hidden="true">↗</span>
+        Official IIT (ISM) Profile <span aria-hidden="true">↗</span>
       </a>
     </div>
   </article>
@@ -103,7 +111,7 @@ const Committees = () => (
       <div className="committee-heading fade-in-up">
         <span className="section-eyebrow">Leadership &amp; Governance</span>
         <h2>Organizing Committee</h2>
-        <p>Conference leadership and committee members for NOET-2027.</p>
+        <p>Patrons, conveners, and committee members of NOET-2027.</p>
       </div>
 
       <div className="committee-tier committee-chief glass fade-in-up">
@@ -121,23 +129,25 @@ const Committees = () => (
         <div className="committee-card glass fade-in-up delay-2">
           <span className="committee-tier-label">Co-Patron</span>
           <h3>Prof. Sarat Kumar Das</h3>
-          <p>Dy. Director, IIT (ISM) Dhanbad</p>
+          <p>Deputy Director, IIT (ISM) Dhanbad</p>
         </div>
         <div className="committee-card glass fade-in-up delay-3">
           <span className="committee-tier-label">Chairman</span>
           <h3>Prof. Aditya Kumar</h3>
-          <p>Head, Chemical Engineering</p>
+          <p>Head, Department of Chemical Engineering, IIT (ISM) Dhanbad</p>
         </div>
       </div>
 
       <div className="committee-convener-heading fade-in-up">
-        <span className="section-eyebrow">Conference Leadership</span>
+        <span className="section-eyebrow">Conference Secretariat</span>
         <h3>Conveners &amp; Co-Conveners</h3>
-        <p>Official IIT (ISM) faculty photographs are shown only for the conference conveners.</p>
+        <p>Conference leadership coordinating the technical and organizational activities of NOET-2027.</p>
       </div>
 
       <div className="convener-people-grid">
-        {conveners.map((member, index) => <ConvenerCard key={member.name} member={member} index={index} />)}
+        {conveners.map((member, index) => (
+          <ConvenerCard key={member.name} member={member} index={index} />
+        ))}
       </div>
 
       <div className="committee-department-link glass fade-in-up">
@@ -151,13 +161,17 @@ const Committees = () => (
       </div>
 
       <div className="committee-section-intro fade-in-up">
-        <span className="section-eyebrow">Core Team</span>
+        <span className="section-eyebrow">Organizing Team</span>
         <h3>Core Committee</h3>
-        <p>A clean text-first listing keeps the committee section formal and easy to scan.</p>
+        <p>Members of the Core Organizing Committee for NOET-2027.</p>
       </div>
 
       <div className="committee-simple-grid fade-in-up">
-        {coreMembers.map((name) => <div className="committee-simple-item" key={name}>{name}</div>)}
+        {coreMembers.map((name) => (
+          <div className="committee-simple-item" key={name}>
+            {name}
+          </div>
+        ))}
       </div>
 
       <div className="committee-lists fade-in-up delay-1">
@@ -165,7 +179,10 @@ const Committees = () => (
           <h3>Advisory Committee</h3>
           <ul>
             {advisoryMembers.map(([name, role]) => (
-              <li key={name}><strong>{name}</strong><span>{role}</span></li>
+              <li key={name}>
+                <strong>{name}</strong>
+                <span>{role}</span>
+              </li>
             ))}
           </ul>
         </div>

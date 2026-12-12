@@ -108,7 +108,7 @@ const Hero = () => {
             </div>
             <div className="hero-meta-details">
               <span className="hero-meta-label">Conference Dates</span>
-              <strong className="hero-meta-value">January 29–30, 2027</strong>
+              <strong className="hero-meta-value">29–30 January 2027</strong>
             </div>
           </div>
 
@@ -158,7 +158,7 @@ const Hero = () => {
           </a>
 
           <a
-            href="/NOET-2027_Brochure_Final.pdf"
+            href="/NOET-2027_Brochure_Revised.pdf"
             download
             className="btn btn-hero-secondary"
           >
