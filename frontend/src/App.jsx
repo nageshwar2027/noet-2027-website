@@ -2,6 +2,7 @@ import React from 'react';
 import Header from './components/Header';
 import Hero from './components/Hero';
 import InfoBar from './components/InfoBar';
+import Announcement from './components/Announcement';
 import About from './components/About';
 import Themes from './components/Themes';
 import ImportantDates from './components/ImportantDates';
@@ -16,6 +17,7 @@ function App() {
       <Header />
       <Hero />
       <InfoBar />
+      <Announcement />
       <About />
       <Themes />
       <ImportantDates />
