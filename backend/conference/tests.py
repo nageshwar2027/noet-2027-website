@@ -73,7 +73,6 @@ class PublicApiTests(TestCase):
         )
         self.assertEqual(missing_required.status_code, 400)
         self.assertIn("phone", missing_required.json())
-        self.assertIn("institution", missing_required.json())
         self.assertIn("payment_receipt", missing_required.json())
         self.assertEqual(Registration.objects.count(), 0)
 
@@ -382,8 +381,6 @@ class PublicApiTests(TestCase):
         self.assertEqual(response.status_code, 400)
         data = response.json()
         self.assertIn("abstract_title", data)
-        self.assertIn("phone", data)
-        self.assertIn("theme", data)
         self.assertEqual(AbstractSubmission.objects.count(), 0)
 
     def test_historical_rows_without_new_fields_remain_intact(self):

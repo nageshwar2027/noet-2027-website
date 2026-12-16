@@ -23,13 +23,10 @@ class RegistrationSerializer(serializers.ModelSerializer):
         },
     )
     institution = serializers.CharField(
-        required=True,
-        allow_blank=False,
+        required=False,
+        allow_blank=True,
+        default="",
         max_length=200,
-        error_messages={
-            "required": "Institution / Organization is required.",
-            "blank": "Institution / Organization is required.",
-        },
     )
     payment_receipt = serializers.FileField(
         required=True,
@@ -63,14 +60,14 @@ class RegistrationSerializer(serializers.ModelSerializer):
         return value.strip()
 
     def validate_institution(self, value):
-        value = value.strip()
-        if len(value) < 2:
-            raise serializers.ValidationError("Please enter your institution or organization.")
-        return value
+        return (value or "").strip()
 
     def validate_phone(self, value):
+        cleaned = (value or "").strip()
+        if not cleaned:
+            return ""
         try:
-            return normalize_and_validate_mobile(value)
+            return normalize_and_validate_mobile(cleaned)
         except DjangoValidationError as exc:
             raise serializers.ValidationError(exc.messages)
 
@@ -114,13 +111,10 @@ class RegistrationSerializer(serializers.ModelSerializer):
 
 class AbstractSubmissionSerializer(serializers.ModelSerializer):
     phone = serializers.CharField(
-        required=True,
-        allow_blank=False,
+        required=False,
+        allow_blank=True,
+        default="",
         max_length=25,
-        error_messages={
-            "required": "Mobile/contact number is required.",
-            "blank": "Mobile/contact number is required.",
-        },
     )
     abstract_title = serializers.CharField(
         required=True,
@@ -132,13 +126,10 @@ class AbstractSubmissionSerializer(serializers.ModelSerializer):
         },
     )
     theme = serializers.CharField(
-        required=True,
-        allow_blank=False,
+        required=False,
+        allow_blank=True,
+        default="",
         max_length=150,
-        error_messages={
-            "required": "Please select a conference theme/track.",
-            "blank": "Please select a conference theme/track.",
-        },
     )
 
     class Meta:
@@ -166,8 +157,11 @@ class AbstractSubmissionSerializer(serializers.ModelSerializer):
         return value.strip()
 
     def validate_phone(self, value):
+        cleaned = (value or "").strip()
+        if not cleaned:
+            return ""
         try:
-            return normalize_and_validate_mobile(value)
+            return normalize_and_validate_mobile(cleaned)
         except DjangoValidationError as exc:
             raise serializers.ValidationError(exc.messages)
 
