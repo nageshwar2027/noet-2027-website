@@ -214,7 +214,9 @@ def build_abstract_confirmation_content(submission: AbstractSubmission) -> tuple
         ("Abstract ID", abs_id),
         ("Corresponding Author", submission.name),
         ("Email Address", submission.email),
+        ("Mobile / Contact Number", submission.phone or "Not specified"),
         ("Abstract Title", title_display),
+        ("Thematic Track", submission.theme or "Not specified"),
         ("Institution / Organization", submission.institution or "Not specified"),
         ("Uploaded File", doc_name),
         ("Submission Date", submitted_str),
@@ -611,6 +613,58 @@ def send_registration_confirmation_email(registration: Registration) -> EmailLog
     )
 
 
+def send_registration_admin_notification(registration: Registration) -> EmailLog | None:
+    organizer_email = getattr(settings, "ORGANIZER_NOTIFICATION_EMAIL", "").strip()
+    if not organizer_email:
+        return None
+
+    reg_id = registration.registration_code or f"NOET2027-REG-{registration.id}"
+    receipt_name = (
+        Path(registration.payment_receipt.name).name
+        if registration.payment_receipt
+        else "None"
+    )
+    subject = f"[NOET-2027 Admin] New Registration {reg_id} – {registration.full_name}"
+    rows = [
+        ("Registration ID", reg_id),
+        ("Participant Name", registration.full_name),
+        ("Email Address", registration.email),
+        ("Mobile Number", registration.phone or "Not provided"),
+        ("Category", registration.participant_type),
+        ("Institution", registration.institution or "Not specified"),
+        ("Payment Mode", registration.payment_mode or "Not specified"),
+        ("Transaction ID", registration.transaction_id or "Not specified"),
+        ("Receipt File", receipt_name),
+        ("Submitted On", _format_ist(registration.created_at)),
+    ]
+    body_html = _wrap_html(
+        "New Conference Registration Received",
+        f"New registration {reg_id} from {registration.full_name}.",
+        f"""
+        <p style="margin:0 0 12px 0;font-size:14px;">A new participant registration has been recorded in NOET-2027.</p>
+        {_details_table_html(rows)}
+        <p style="margin:12px 0 0 0;font-size:13px;">Please review and verify the uploaded payment receipt in Django Admin.</p>
+        """,
+    )
+    body_text = "\n".join(
+        [
+            f"New NOET-2027 Registration: {reg_id}",
+            *[f"- {k}: {v}" for k, v in rows],
+            "",
+            "Please review and verify the uploaded payment receipt in Django Admin.",
+        ]
+    )
+    return _queue_and_deliver(
+        email_type="registration_admin_notification",
+        recipient_email=organizer_email,
+        subject=subject,
+        body_text=body_text,
+        body_html=body_html,
+        idempotency_key=f"reg_admin_notify:{registration.id}",
+        registration=registration,
+    )
+
+
 def send_abstract_submission_emails(
     submission: AbstractSubmission,
 ) -> tuple[EmailLog, EmailLog]:
@@ -639,3 +693,54 @@ def send_abstract_submission_emails(
     )
 
     return confirm_log, next_log
+
+
+def send_abstract_admin_notification(
+    submission: AbstractSubmission,
+) -> EmailLog | None:
+    organizer_email = getattr(settings, "ORGANIZER_NOTIFICATION_EMAIL", "").strip()
+    if not organizer_email:
+        return None
+
+    abs_id = submission.abstract_code or f"NOET2027-ABS-{submission.id}"
+    doc_name = (
+        Path(submission.document.name).name if submission.document else "None"
+    )
+    subject = f"[NOET-2027 Admin] New Abstract {abs_id} – {submission.name}"
+    rows = [
+        ("Abstract ID", abs_id),
+        ("Author Name", submission.name),
+        ("Email Address", submission.email),
+        ("Mobile Number", submission.phone or "Not specified"),
+        ("Abstract Title", submission.abstract_title or "Untitled"),
+        ("Thematic Track", submission.theme or "Not specified"),
+        ("Institution", submission.institution or "Not specified"),
+        ("Document File", doc_name),
+        ("Submitted On", _format_ist(submission.submitted_at)),
+    ]
+    body_html = _wrap_html(
+        "New Abstract Submission Received",
+        f"New abstract {abs_id} from {submission.name}.",
+        f"""
+        <p style="margin:0 0 12px 0;font-size:14px;">A new abstract submission has been recorded in NOET-2027.</p>
+        {_details_table_html(rows)}
+        <p style="margin:12px 0 0 0;font-size:13px;">You can download the abstract document and review details in Django Admin.</p>
+        """,
+    )
+    body_text = "\n".join(
+        [
+            f"New NOET-2027 Abstract Submission: {abs_id}",
+            *[f"- {k}: {v}" for k, v in rows],
+            "",
+            "You can download the abstract document and review details in Django Admin.",
+        ]
+    )
+    return _queue_and_deliver(
+        email_type="abstract_admin_notification",
+        recipient_email=organizer_email,
+        subject=subject,
+        body_text=body_text,
+        body_html=body_html,
+        idempotency_key=f"abs_admin_notify:{submission.id}",
+        abstract_submission=submission,
+    )

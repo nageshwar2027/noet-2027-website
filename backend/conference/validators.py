@@ -9,9 +9,9 @@ ALLOWED_RECEIPT_EXTENSIONS = {"pdf", "jpg", "jpeg", "png"}
 
 _RECEIPT_CONTENT_TYPES = {
     "pdf": {"application/pdf", "application/x-pdf"},
-    "jpg": {"image/jpeg", "image/pjpeg"},
-    "jpeg": {"image/jpeg", "image/pjpeg"},
-    "png": {"image/png"},
+    "jpg": {"image/jpeg", "image/pjpeg", "image/jpg"},
+    "jpeg": {"image/jpeg", "image/pjpeg", "image/jpg"},
+    "png": {"image/png", "image/x-png"},
 }
 
 _PHONE_PATTERN = re.compile(r"^[+\d][\d\s\-().]{7,24}$")
@@ -97,9 +97,15 @@ def validate_payment_receipt_file(value) -> None:
 
 
 def validate_abstract_document_size(value) -> None:
-    """Validate that an uploaded abstract document is non-empty and <= 10 MB."""
+    """Validate abstract document is non-empty, <= 10 MB, and has valid PDF header when PDF."""
     size = getattr(value, "size", None)
     if size is not None and size <= 0:
         raise ValidationError("The uploaded abstract file is empty.")
     if size is not None and size > MAX_UPLOAD_SIZE_BYTES:
         raise ValidationError("The abstract file must be 10 MB or smaller.")
+
+    ext = Path(getattr(value, "name", "") or "").suffix.lower().lstrip(".")
+    if ext == "pdf":
+        header = _read_magic_header(value, 16)
+        if not header.startswith(b"%PDF-"):
+            raise ValidationError("Invalid PDF file. Please upload a genuine PDF document.")

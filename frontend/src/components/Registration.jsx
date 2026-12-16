@@ -109,6 +109,10 @@ const Registration = () => {
       return 'Please enter a valid mandatory mobile/contact number (10 to 15 digits).';
     }
 
+    if (formData.institution.trim().length < 2) {
+      return 'Please enter your institution or organization.';
+    }
+
     if (!receiptFile) {
       return 'Please upload your payment receipt / transaction slip (PDF, JPG, or PNG).';
     }
@@ -154,9 +158,13 @@ const Registration = () => {
       const data = await response.json().catch(() => null);
       if (response.ok) {
         const regRef = data?.registration_id ? ` (Reference ID: ${data.registration_id})` : '';
+        const emailNote =
+          data?.email_status === 'sent'
+            ? 'A confirmation email has been sent to your registered email address.'
+            : 'Confirmation email delivery is queued for retry.';
         setStatus({
           type: 'success',
-          text: `Registration submitted successfully${regRef}. Your payment receipt has been received and is pending verification. A confirmation email has been sent to your registered email address.`,
+          text: `Registration submitted successfully${regRef}. Your payment receipt has been received and is pending verification. ${emailNote}`,
         });
         setFormData({
           full_name: '',
@@ -309,11 +317,12 @@ const Registration = () => {
 
               <div className="form-row">
                 <div className="form-group">
-                  <label htmlFor="institution">Institution / Organization</label>
+                  <label htmlFor="institution">Institution / Organization *</label>
                   <input
                     type="text"
                     id="institution"
                     name="institution"
+                    required
                     value={formData.institution}
                     onChange={handleChange}
                   />

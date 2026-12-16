@@ -5,6 +5,18 @@ import { API_BASE_URL } from '../config.js';
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
 const ALLOWED_ABSTRACT_EXTENSIONS = new Set(['pdf', 'doc', 'docx']);
 
+const THEME_OPTIONS = [
+  'Clean Energy Innovation',
+  'Carbon Capture, Utilization & Storage (CCUS)',
+  'Green Hydrogen',
+  'Renewable Energy',
+  'Energy Storage Systems',
+  'Materials Science & Nanotechnology',
+  'Electro, Chemical, Bio & Photo-catalysis',
+  'Circular Economy',
+  'Other Relevant Areas',
+];
+
 const formatModalError = (errorData) => {
   if (!errorData || typeof errorData !== 'object') {
     return 'Submission failed. Please check all fields and try again.';
@@ -30,8 +42,10 @@ const AbstractModal = ({ isOpen, onClose }) => {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
+    phone: '',
     institution: '',
     abstract_title: '',
+    theme: THEME_OPTIONS[0],
   });
   const [file, setFile] = useState(null);
   const [submitting, setSubmitting] = useState(false);
@@ -67,6 +81,11 @@ const AbstractModal = ({ isOpen, onClose }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const digitsOnly = formData.phone.trim().replace(/\D/g, '');
+    if (!formData.phone.trim() || digitsOnly.length < 10 || digitsOnly.length > 15) {
+      setStatus('Please enter a valid mandatory mobile/contact number (10 to 15 digits).');
+      return;
+    }
     if (formData.abstract_title.trim().length < 5) {
       setStatus('Please enter a descriptive abstract title (at least 5 characters).');
       return;
@@ -79,8 +98,10 @@ const AbstractModal = ({ isOpen, onClose }) => {
     const submitData = new FormData();
     submitData.append('name', formData.name.trim());
     submitData.append('email', formData.email.trim());
+    submitData.append('phone', formData.phone.trim());
     submitData.append('institution', formData.institution.trim());
     submitData.append('abstract_title', formData.abstract_title.trim());
+    submitData.append('theme', formData.theme);
     submitData.append('document', file);
 
     setSubmitting(true);
@@ -94,10 +115,19 @@ const AbstractModal = ({ isOpen, onClose }) => {
       const data = await response.json().catch(() => null);
       if (response.ok) {
         const absRef = data?.abstract_id ? ` (${data.abstract_id})` : '';
-        setStatus(
-          `Abstract submitted successfully${absRef}! Confirmation and registration instructions have been sent to your email.`
-        );
-        setFormData({ name: '', email: '', institution: '', abstract_title: '' });
+        const emailNote =
+          data?.email_status === 'sent'
+            ? 'Confirmation and registration instructions have been sent to your email.'
+            : 'Your abstract is saved; confirmation emails are queued for retry.';
+        setStatus(`Abstract submitted successfully${absRef}! ${emailNote}`);
+        setFormData({
+          name: '',
+          email: '',
+          phone: '',
+          institution: '',
+          abstract_title: '',
+          theme: THEME_OPTIONS[0],
+        });
         setFile(null);
         setTimeout(() => {
           onClose();
@@ -134,13 +164,26 @@ const AbstractModal = ({ isOpen, onClose }) => {
 
         <form onSubmit={handleSubmit} className="abstract-form">
           <div className="form-group">
-            <label htmlFor="name">Full Name *</label>
-            <input type="text" id="name" name="name" required value={formData.name} onChange={handleChange} />
+            <label htmlFor="abs_name">Corresponding Author Name *</label>
+            <input type="text" id="abs_name" name="name" required value={formData.name} onChange={handleChange} />
           </div>
 
           <div className="form-group">
-            <label htmlFor="email">Email Address *</label>
-            <input type="email" id="email" name="email" required value={formData.email} onChange={handleChange} />
+            <label htmlFor="abs_email">Email Address *</label>
+            <input type="email" id="abs_email" name="email" required value={formData.email} onChange={handleChange} />
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="abs_phone">Mobile / Contact Number *</label>
+            <input
+              type="tel"
+              id="abs_phone"
+              name="phone"
+              required
+              placeholder="+91 98765 43210"
+              value={formData.phone}
+              onChange={handleChange}
+            />
           </div>
 
           <div className="form-group">
@@ -158,8 +201,19 @@ const AbstractModal = ({ isOpen, onClose }) => {
           </div>
 
           <div className="form-group">
-            <label htmlFor="institution">Institution / Organization</label>
-            <input type="text" id="institution" name="institution" value={formData.institution} onChange={handleChange} />
+            <label htmlFor="abs_theme">Thematic Area / Track *</label>
+            <select id="abs_theme" name="theme" required value={formData.theme} onChange={handleChange}>
+              {THEME_OPTIONS.map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="abs_institution">Institution / Organization</label>
+            <input type="text" id="abs_institution" name="institution" value={formData.institution} onChange={handleChange} />
           </div>
 
           <div className="form-group file-upload-group">

@@ -242,6 +242,10 @@ DEFAULT_FROM_EMAIL = os.environ.get(
 CONFERENCE_REPLY_TO_EMAIL = os.environ.get(
     "CONFERENCE_REPLY_TO_EMAIL", "n0et@iitism.ac.in"
 )
+ORGANIZER_NOTIFICATION_EMAIL = (
+    os.environ.get("ORGANIZER_NOTIFICATION_EMAIL", "").strip()
+    or os.environ.get("DJANGO_ADMIN_EMAIL", "").strip()
+)
 CONFERENCE_WEBSITE_URL = os.environ.get(
     "CONFERENCE_WEBSITE_URL", "https://noet-2027-website.vercel.app"
 ).rstrip("/")

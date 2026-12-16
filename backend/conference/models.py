@@ -60,8 +60,10 @@ class Registration(models.Model):
 class AbstractSubmission(models.Model):
     name = models.CharField(max_length=100)
     email = models.EmailField()
+    phone = models.CharField(max_length=25, blank=True, default="")
     institution = models.CharField(max_length=200, blank=True)
     abstract_title = models.CharField(max_length=300, blank=True, default="")
+    theme = models.CharField(max_length=150, blank=True, default="")
     document = models.FileField(
         upload_to="abstracts/",
         validators=[
@@ -82,8 +84,10 @@ class AbstractSubmission(models.Model):
 class EmailLog(models.Model):
     EMAIL_TYPE_CHOICES = [
         ("registration_confirmation", "Registration Confirmation"),
+        ("registration_admin_notification", "Registration Organizer Notification"),
         ("abstract_confirmation", "Abstract Submission Confirmation"),
         ("abstract_next_steps", "Abstract Next-Step Registration & Payment"),
+        ("abstract_admin_notification", "Abstract Organizer Notification"),
     ]
     STATUS_CHOICES = [
         ("pending", "Pending"),

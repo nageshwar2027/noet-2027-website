@@ -13,12 +13,17 @@ class RegistrationAdmin(admin.ModelAdmin):
         "phone",
         "participant_type",
         "transaction_id",
+        "has_payment_receipt",
         "payment_verified",
         "created_at",
     )
-    search_fields = ("full_name", "email", "phone", "transaction_id")
+    search_fields = ("full_name", "email", "phone", "institution", "transaction_id")
     list_filter = ("created_at", "participant_type", "payment_verified")
-    readonly_fields = ("created_at",)
+    readonly_fields = ("registration_code", "created_at")
+
+    @admin.display(boolean=True, description="Receipt")
+    def has_payment_receipt(self, obj):
+        return bool(obj.payment_receipt and obj.payment_receipt.name)
 
 
 @admin.register(AbstractSubmission)
@@ -27,13 +32,15 @@ class AbstractSubmissionAdmin(admin.ModelAdmin):
         "abstract_code",
         "name",
         "email",
+        "phone",
         "abstract_title",
+        "theme",
         "institution",
         "submitted_at",
     )
-    search_fields = ("name", "email", "abstract_title", "institution")
-    list_filter = ("submitted_at",)
-    readonly_fields = ("submitted_at",)
+    search_fields = ("name", "email", "phone", "abstract_title", "theme", "institution")
+    list_filter = ("submitted_at", "theme")
+    readonly_fields = ("abstract_code", "submitted_at")
 
 
 @admin.action(description="Retry selected failed/pending emails")

@@ -6,7 +6,12 @@ from rest_framework import generics, permissions, status
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.response import Response
 
-from .emails import send_abstract_submission_emails, send_registration_confirmation_email
+from .emails import (
+    send_abstract_admin_notification,
+    send_abstract_submission_emails,
+    send_registration_admin_notification,
+    send_registration_confirmation_email,
+)
 from .models import AbstractSubmission, Registration
 from .serializers import AbstractSubmissionSerializer, RegistrationSerializer
 
@@ -71,6 +76,14 @@ class RegistrationCreateView(generics.CreateAPIView):
             )
             email_status = "pending_retry"
 
+        try:
+            send_registration_admin_notification(registration)
+        except Exception:
+            logger.exception(
+                "Unexpected error dispatching organizer notification email for registration id=%s",
+                registration.id,
+            )
+
         return Response(
             {
                 "message": (
@@ -134,6 +147,14 @@ class AbstractSubmissionCreateView(generics.CreateAPIView):
                 submission.id,
             )
             email_status = "pending_retry"
+
+        try:
+            send_abstract_admin_notification(submission)
+        except Exception:
+            logger.exception(
+                "Unexpected error dispatching organizer notification email for abstract id=%s",
+                submission.id,
+            )
 
         return Response(
             {
