@@ -124,6 +124,9 @@ const Header = () => {
                 <a href="#dates">Dates</a>
               </li>
               <li>
+                <a href="#awards">Awards</a>
+              </li>
+              <li>
                 <a href="#committees">Committees</a>
               </li>
               <li>
@@ -210,6 +213,11 @@ const Header = () => {
               <li>
                 <a href="#dates" onClick={closeMenu}>
                   Dates
+                </a>
+              </li>
+              <li>
+                <a href="#awards" onClick={closeMenu}>
+                  Awards
                 </a>
               </li>
               <li>

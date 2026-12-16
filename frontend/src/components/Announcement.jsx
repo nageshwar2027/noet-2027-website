@@ -12,14 +12,14 @@ const Announcement = () => {
               Official Notice
             </span>
             <h2 id="announcement-heading" className="announcement-title">
-              Important Announcement: Extension of Submission Deadlines
+              Important Announcement: Extension of Abstract Submission Deadline
             </h2>
           </div>
 
           <div className="announcement-body">
             <p>
               The Organizing Committee of the NOET-2027 National Conference is pleased to announce
-              the extension of the submission deadlines.
+              the extension of the abstract submission deadline.
             </p>
 
             <p className="announcement-schedule-intro">The revised schedule is as follows:</p>
@@ -28,10 +28,6 @@ const Announcement = () => {
               <li>
                 <span className="schedule-label">Abstract Submission Deadline</span>
                 <strong className="schedule-date">10 January 2027</strong>
-              </li>
-              <li>
-                <span className="schedule-label">Full-Length Manuscript Submission Deadline</span>
-                <strong className="schedule-date">20 January 2027</strong>
               </li>
             </ul>
 
@@ -42,8 +38,7 @@ const Announcement = () => {
 
             <p>
               All prospective participants and authors are encouraged to take advantage of the
-              extended deadlines and submit their abstracts and manuscripts within the revised
-              schedule.
+              extended deadline and submit their abstracts within the revised schedule.
             </p>
 
             <p className="announcement-closing">

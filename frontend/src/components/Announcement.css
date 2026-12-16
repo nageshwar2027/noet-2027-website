@@ -108,7 +108,7 @@
 .announcement-schedule-list {
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: minmax(0, 460px);
   gap: 1rem;
   margin: 0.2rem 0;
   padding: 0;

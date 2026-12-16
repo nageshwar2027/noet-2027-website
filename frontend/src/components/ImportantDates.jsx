@@ -5,7 +5,6 @@ const ImportantDates = () => {
   const dates = [
     { event: 'Commencement of Abstract Submission', date: '5 September 2026' },
     { event: 'Abstract Submission Deadline', date: '10 January 2027', extended: true },
-    { event: 'Full-Length Manuscript Submission Deadline', date: '20 January 2027', extended: true },
     { event: 'Commencement of Registration', date: '8 December 2026' },
     { event: 'Online Registration Deadline', date: '20 January 2027' },
     { event: 'Conference Dates', date: '29–30 January 2027' },

@@ -6,6 +6,7 @@ import Announcement from './components/Announcement';
 import About from './components/About';
 import Themes from './components/Themes';
 import ImportantDates from './components/ImportantDates';
+import Awards from './components/Awards';
 import Committees from './components/Committees';
 import Registration from './components/Registration';
 import Footer from './components/Footer';
@@ -21,6 +22,7 @@ function App() {
       <About />
       <Themes />
       <ImportantDates />
+      <Awards />
       <Committees />
       <Registration />
       <Footer />

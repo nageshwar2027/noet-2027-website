@@ -2,13 +2,39 @@ import React, { useState } from 'react';
 import './AbstractModal.css';
 import { API_BASE_URL } from '../config.js';
 
+const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
+const ALLOWED_ABSTRACT_EXTENSIONS = new Set(['pdf', 'doc', 'docx']);
+
+const formatModalError = (errorData) => {
+  if (!errorData || typeof errorData !== 'object') {
+    return 'Submission failed. Please check all fields and try again.';
+  }
+  if (typeof errorData.error === 'string') return errorData.error;
+  if (typeof errorData.detail === 'string') return errorData.detail;
+
+  const messages = [];
+  for (const [field, val] of Object.entries(errorData)) {
+    const label = field.replace(/_/g, ' ');
+    if (Array.isArray(val) && val.length > 0) {
+      messages.push(`${label}: ${val[0]}`);
+    } else if (typeof val === 'string') {
+      messages.push(`${label}: ${val}`);
+    }
+  }
+  return messages.length > 0
+    ? messages.join(' ')
+    : 'Submission failed. Please check all fields and try again.';
+};
+
 const AbstractModal = ({ isOpen, onClose }) => {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
-    institution: ''
+    institution: '',
+    abstract_title: '',
   });
   const [file, setFile] = useState(null);
+  const [submitting, setSubmitting] = useState(false);
   const [status, setStatus] = useState('');
 
   if (!isOpen) return null;
@@ -18,65 +44,91 @@ const AbstractModal = ({ isOpen, onClose }) => {
   };
 
   const handleFileChange = (e) => {
-    setFile(e.target.files[0]);
+    const selected = e.target.files?.[0] || null;
+    if (!selected) {
+      setFile(null);
+      return;
+    }
+    const idx = selected.name.lastIndexOf('.');
+    const ext = idx >= 0 ? selected.name.slice(idx + 1).toLowerCase() : '';
+    if (!ALLOWED_ABSTRACT_EXTENSIONS.has(ext)) {
+      setFile(null);
+      setStatus('Please upload an abstract in PDF, DOC, or DOCX format.');
+      return;
+    }
+    if (selected.size <= 0 || selected.size > MAX_FILE_SIZE) {
+      setFile(null);
+      setStatus('Abstract file must be non-empty and 10 MB or smaller.');
+      return;
+    }
+    setStatus('');
+    setFile(selected);
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (formData.abstract_title.trim().length < 5) {
+      setStatus('Please enter a descriptive abstract title (at least 5 characters).');
+      return;
+    }
     if (!file) {
       setStatus('Please upload an abstract document.');
       return;
     }
 
     const submitData = new FormData();
-    submitData.append('name', formData.name);
-    submitData.append('email', formData.email);
-    submitData.append('institution', formData.institution);
+    submitData.append('name', formData.name.trim());
+    submitData.append('email', formData.email.trim());
+    submitData.append('institution', formData.institution.trim());
+    submitData.append('abstract_title', formData.abstract_title.trim());
     submitData.append('document', file);
 
+    setSubmitting(true);
     setStatus('Submitting...');
     try {
       const response = await fetch(`${API_BASE_URL}/api/submit-abstract/`, {
         method: 'POST',
         body: submitData,
       });
-      
+
+      const data = await response.json().catch(() => null);
       if (response.ok) {
-        setStatus('Abstract submitted successfully!');
-        setFormData({ name: '', email: '', institution: '' });
+        const absRef = data?.abstract_id ? ` (${data.abstract_id})` : '';
+        setStatus(
+          `Abstract submitted successfully${absRef}! Confirmation and registration instructions have been sent to your email.`
+        );
+        setFormData({ name: '', email: '', institution: '', abstract_title: '' });
         setFile(null);
         setTimeout(() => {
           onClose();
           setStatus('');
-        }, 2000);
+        }, 3000);
       } else {
-        const errorData = await response.json();
-        setStatus(errorData.error || 'Submission failed. Please try again.');
+        setStatus(formatModalError(data));
       }
-    } catch (err) {
+    } catch {
       setStatus('Error connecting to the server.');
+    } finally {
+      setSubmitting(false);
     }
   };
 
   return (
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-        <button className="close-btn" onClick={onClose}>&times;</button>
-        
+        <button className="close-btn" onClick={onClose} aria-label="Close modal">&times;</button>
+
         <div className="modal-header">
           <h2>Submit Your Abstract</h2>
           <p className="modal-subtitle">
-            Abstract Submission Deadline: <strong>10 January 2027</strong>. Please review the
-            guidelines and use the official template before submitting.
+            Abstract Submission Deadline: <strong>10 January 2027</strong>. Please use the official
+            abstract template before submitting.
           </p>
         </div>
 
         <div className="template-buttons">
           <a href="/extras/N0ET27_Abstract_Template (1).docx" download className="btn-template">
-            📄 Template
-          </a>
-          <a href="/extras/N0ET27_Full_Paper_Guidelines-1.docx" download className="btn-template">
-            📋 Guidelines
+            📄 Abstract Template
           </a>
         </div>
 
@@ -85,26 +137,40 @@ const AbstractModal = ({ isOpen, onClose }) => {
             <label htmlFor="name">Full Name *</label>
             <input type="text" id="name" name="name" required value={formData.name} onChange={handleChange} />
           </div>
-          
+
           <div className="form-group">
             <label htmlFor="email">Email Address *</label>
             <input type="email" id="email" name="email" required value={formData.email} onChange={handleChange} />
           </div>
-          
+
+          <div className="form-group">
+            <label htmlFor="abstract_title">Abstract Title *</label>
+            <input
+              type="text"
+              id="abstract_title"
+              name="abstract_title"
+              required
+              minLength={5}
+              placeholder="Enter the title of your abstract"
+              value={formData.abstract_title}
+              onChange={handleChange}
+            />
+          </div>
+
           <div className="form-group">
             <label htmlFor="institution">Institution / Organization</label>
             <input type="text" id="institution" name="institution" value={formData.institution} onChange={handleChange} />
           </div>
-          
+
           <div className="form-group file-upload-group">
             <label htmlFor="document">Upload Abstract (PDF/DOCX) *</label>
             <div className="file-input-wrapper">
-              <input 
-                type="file" 
-                id="document" 
-                name="document" 
-                accept=".pdf,.doc,.docx" 
-                required 
+              <input
+                type="file"
+                id="document"
+                name="document"
+                accept=".pdf,.doc,.docx"
+                required
                 onChange={handleFileChange}
               />
               <div className="file-input-label">
@@ -123,8 +189,10 @@ const AbstractModal = ({ isOpen, onClose }) => {
               </div>
             </div>
           </div>
-          
-          <button type="submit" className="btn btn-primary btn-submit">Submit Abstract</button>
+
+          <button type="submit" className="btn btn-primary btn-submit" disabled={submitting}>
+            {submitting ? 'Submitting...' : 'Submit Abstract'}
+          </button>
           {status && <p className="status-msg">{status}</p>}
         </form>
       </div>

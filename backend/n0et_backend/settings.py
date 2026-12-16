@@ -220,10 +220,31 @@ if railway_domain:
 # ---------------------------------------------------------------------------
 # Email
 # ---------------------------------------------------------------------------
-EMAIL_BACKEND = os.environ.get(
-    "EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend"
+RESEND_API_KEY = os.environ.get("RESEND_API_KEY", "").strip()
+BREVO_API_KEY = os.environ.get("BREVO_API_KEY", "").strip()
+EMAIL_HOST = os.environ.get("EMAIL_HOST", "").strip()
+EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
+EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", True)
+EMAIL_USE_SSL = env_bool("EMAIL_USE_SSL", False)
+EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "").strip()
+EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
+EMAIL_TIMEOUT = int(os.environ.get("EMAIL_TIMEOUT", "10"))
+
+_default_email_backend = (
+    "django.core.mail.backends.smtp.EmailBackend"
+    if EMAIL_HOST
+    else "django.core.mail.backends.console.EmailBackend"
 )
-DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "NOET 2027 <no-reply@example.com>")
+EMAIL_BACKEND = os.environ.get("EMAIL_BACKEND", _default_email_backend)
+DEFAULT_FROM_EMAIL = os.environ.get(
+    "DEFAULT_FROM_EMAIL", "NOET-2027 Secretariat <n0et@iitism.ac.in>"
+)
+CONFERENCE_REPLY_TO_EMAIL = os.environ.get(
+    "CONFERENCE_REPLY_TO_EMAIL", "n0et@iitism.ac.in"
+)
+CONFERENCE_WEBSITE_URL = os.environ.get(
+    "CONFERENCE_WEBSITE_URL", "https://noet-2027-website.vercel.app"
+).rstrip("/")
 
 # ---------------------------------------------------------------------------
 # Production hardening
